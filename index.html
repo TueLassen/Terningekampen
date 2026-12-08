@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terningekampen</title>
+<style>
+:root{
+ --ink:#24304a;--muted:#66718a;--paper:#f6f7fc;--card:#fff;
+ --blue:#3977e8;--blue-soft:#eaf1ff;--coral:#ef765f;--coral-soft:#fff0ec;
+ --gold:#f3bd45;--green:#249b75;--line:#e6e9f2;--shadow:0 12px 32px rgba(38,51,86,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 5%,#e9f0ff 0,transparent 28%),radial-gradient(circle at 90% 8%,#fff0e9 0,transparent 25%),var(--paper);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height:100vh}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:1120px;margin:auto;padding:22px 20px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#477ff0,#2758c5);display:grid;place-items:center;box-shadow:0 8px 18px #3977e844}
+.logo svg{width:34px;height:34px}
+h1{font-size:clamp(1.35rem,3vw,2rem);margin:0;letter-spacing:-.04em}
+.tagline{color:var(--muted);font-size:.88rem;margin-top:2px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:.82rem;font-weight:700}
+.screen{display:none}.screen.active{display:block;animation:appear .35s ease}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{background:var(--card);border:1px solid #e9ebf3;border-radius:25px;padding:clamp(20px,4vw,34px);box-shadow:var(--shadow)}
+.hero{text-align:center;padding:clamp(28px,6vw,58px) 20px}
+.hero-art{display:flex;justify-content:center;align-items:center;gap:18px;margin:10px auto 22px}
+.hero-die{width:82px;height:82px;border-radius:21px;background:white;box-shadow:0 10px 24px #24304a20;display:grid;place-items:center;transform:rotate(-8deg)}
+.hero-die:nth-child(2){transform:rotate(9deg);background:#fff5ee}
+.hero-die svg{width:58px;height:58px}
+h2{font-size:clamp(1.5rem,4vw,2.4rem);margin:0 0 10px;letter-spacing:-.04em}
+.lead{max-width:620px;margin:0 auto 24px;color:var(--muted);line-height:1.55}
+.primary{background:linear-gradient(135deg,#477ff0,#2c61ce);color:white;padding:14px 25px;border-radius:15px;font-weight:800;box-shadow:0 7px 16px #3977e83d;transition:.18s}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.secondary{background:#f0f3fa;color:var(--ink);padding:12px 18px;border-radius:13px;font-weight:750}
+.ghost{background:transparent;color:var(--muted);padding:10px 14px;border-radius:12px;font-weight:700}
+.section-title{font-size:1.1rem;margin:0 0 17px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.setting{background:#fafbfe;border:1px solid var(--line);padding:18px;border-radius:18px}
+.setting label,.setting .label{display:block;font-weight:800;margin-bottom:9px}
+.setting small{display:block;color:var(--muted);margin-top:7px;line-height:1.4}
+select{background:white;border:1px solid #dfe4ef;border-radius:11px;padding:10px 12px;color:var(--ink);width:100%;font-weight:700}
+.player-config{border-radius:18px;padding:18px;border:1px solid var(--line);background:#fff}
+.player-config.blue{border-top:5px solid var(--blue)}.player-config.coral{border-top:5px solid var(--coral)}
+.player-config h3{margin:0 0 14px}
+.dice-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dice-selects label{font-size:.8rem;color:var(--muted);font-weight:700}
+.dice-selects select{margin-top:5px}
+.toggle-row{display:flex;align-items:flex-start;gap:11px;padding:15px 2px;color:var(--muted);line-height:1.4}
+.toggle-row input{width:19px;height:19px;accent-color:var(--blue);flex:none}
+.actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:20px;flex-wrap:wrap}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.round-label{font-weight:900;color:var(--muted)}
+.progress{height:8px;background:#e8ebf3;border-radius:99px;overflow:hidden;margin:12px 0 22px}
+.progress>div{height:100%;background:linear-gradient(90deg,#477ff0,#ef765f);border-radius:99px;transition:width .3s}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.player-card{padding:20px;border-radius:22px;background:#fff;border:2px solid var(--line);min-width:0;transition:.25s}
+.player-card.blue{background:linear-gradient(160deg,#f1f5ff,#fff 70%);border-color:#dbe6ff}
+.player-card.coral{background:linear-gradient(160deg,#fff3ef,#fff 70%);border-color:#ffe0d8}
+.player-card.winner{box-shadow:0 0 0 3px var(--gold),var(--shadow);transform:translateY(-3px)}
+.player-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.player-name{font-weight:900;font-size:1.1rem}
+.score{font-size:1.6rem;font-weight:950}
+.blue .score{color:var(--blue)}.coral .score{color:var(--coral)}
+.dice-tray{min-height:125px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:16px 0 8px}
+.die{width:65px;height:65px;background:#fff;border:1px solid #e8ebf2;border-radius:15px;box-shadow:0 5px 12px #25314a14;display:grid;place-items:center;position:relative;flex:none}
+.die svg{width:48px;height:48px;overflow:visible}
+.die.rolling{animation:roll .55s ease-in-out infinite alternate}
+@keyframes roll{from{transform:rotate(-13deg) translateY(-4px)}to{transform:rotate(13deg) translateY(3px)}}
+.die-number{font-size:1.55rem;font-weight:950;fill:#25304a;text-anchor:middle;dominant-baseline:central}
+.die-sides{font-size:.58rem;fill:#8992a7;text-anchor:middle}
+.sumline{text-align:center;margin-top:6px;color:var(--muted);font-size:.9rem}
+.sum{font-size:2rem;font-weight:950;letter-spacing:-.04em;color:var(--ink)}
+.sum.hidden{filter:blur(8px);user-select:none}
+.guess-area{background:#fff9e9;border:1px solid #f6e5b7;padding:15px;border-radius:17px;margin:17px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.guess-area p{margin:0;font-weight:800}
+.guess-controls{display:flex;gap:8px;align-items:center}
+.guess-controls input{width:95px;border:1px solid #e7d8ac;border-radius:10px;padding:10px;font-weight:800}
+.result{margin:17px 0;padding:16px;border-radius:17px;background:#f1f8f5;text-align:center;font-weight:850;line-height:1.5}
+.result.tie{background:#fff8e9}
+.game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hidden{display:none!important}
+.final{text-align:center;padding:42px 20px;position:relative;overflow:hidden}
+.trophy{font-size:4rem;margin-bottom:10px}
+.final-score{display:flex;justify-content:center;gap:14px;margin:24px auto;max-width:440px}
+.final-score>div{flex:1;padding:15px;border-radius:17px;background:#f3f5fa}
+.final-score strong{display:block;font-size:1.8rem}
+.history{margin-top:20px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.history h3{margin:0;padding:13px 16px;background:#f7f8fc;text-align:left;font-size:.95rem}
+.history table{width:100%;border-collapse:collapse;font-size:.9rem}
+.history td,.history th{padding:10px;border-top:1px solid var(--line);text-align:center}
+.history th{color:var(--muted);font-size:.8rem}
+.confetti{position:absolute;top:-15px;width:9px;height:16px;border-radius:3px;animation:fall 2.8s linear infinite;opacity:.85}
+@keyframes fall{to{transform:translateY(520px) rotate(650deg);opacity:.1}}
+footer{text-align:center;color:#8a93a8;font-size:.78rem;margin-top:22px}
+@media(max-width:700px){.settings-grid,.scoreboard{grid-template-columns:1fr}.app{padding:14px 12px 30px}.player-card{padding:16px}.dice-tray{min-height:95px}.die{width:56px;height:56px}.die svg{width:42px;height:42px}.guess-area{align-items:stretch}.guess-controls{width:100%}.guess-controls input{flex:1}}
+@media(max-width:420px){.dice-selects{grid-template-columns:1fr 1fr}.hero-die{width:68px;height:68px}.hero-die svg{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 5h20l11 11v20L32 43H12L5 36V16z" fill="#fff"/><circle cx="16" cy="16" r="3" fill="#3977e8"/><circle cx="32" cy="16" r="3" fill="#3977e8"/><circle cx="24" cy="24" r="3" fill="#3977e8"/><circle cx="16" cy="32" r="3" fill="#3977e8"/><circle cx="32" cy="32" r="3" fill="#3977e8"/></svg></div>
+  <div><h1>TERNINGEKAMPEN</h1><div class="tagline">Kast, læg sammen og vind!</div></div>
+ </div>
+ <div class="pill">MATEMATIK · 0.–3. KLASSE</div>
+</header>
+
+<main>
+<section id="welcome" class="screen active">
+ <div class="panel hero">
+  <div class="hero-art">
+   <div class="hero-die"><svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="54" rx="13" fill="#3977e8"/><g fill="#fff"><circle cx="19" cy="19" r="4"/><circle cx="45" cy="19" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="19" cy="45" r="4"/><circle cx="45" cy="45" r="4"/></g></svg></div>
+   <div class="hero-die"><svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="54" rx="13" fill="#ef765f"/><g fill="#fff"><circle cx="19" cy="19" r="4"/><circle cx="45" cy="19" r="4"/><circle cx="19" cy="45" r="4"/><circle cx="45" cy="45" r="4"/></g></svg></div>
+  </div>
+  <h2>Er du klar til terningekamp?</h2>
+  <p class="lead">To spillere. En bunke terninger. Hvem kan samle den største sum? Kast terningerne, læg tallene sammen, og se hvem der vinder runden!</p>
+  <button class="primary" id="startSetup">START SPILLET →</button>
+ </div>
+</section>
+
+<section id="setup" class="screen">
+ <div class="panel">
+  <h2>Gør klar til kamp!</h2>
+  <p class="lead" style="margin:0 0 22px">Vælg reglerne for jeres terningekamp.</p>
+  <div class="settings-grid">
+   <div class="setting">
+    <label for="diceCount">Terninger pr. spiller</label>
+    <select id="diceCount"><option value="2">2 terninger</option><option value="3">3 terninger</option><option value="4">4 terninger</option></select>
+    <small>Begge spillere bruger samme antal terninger.</small>
+   </div>
+   <div class="setting">
+    <label for="roundCount">Antal runder</label>
+    <select id="roundCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+    <small>Spillet slutter, når alle runder er spillet.</small>
+   </div>
+  </div>
+  <div class="settings-grid" style="margin-top:16px">
+   <div class="player-config blue">
+    <h3 style="color:var(--blue)">🔵 Spiller 1</h3>
+    <div id="p1Dice" class="dice-selects"></div>
+   </div>
+   <div class="player-config coral">
+    <h3 style="color:var(--coral)">🟠 Spiller 2</h3>
+    <div id="p2Dice" class="dice-selects"></div>
+   </div>
+  </div>
+  <label class="toggle-row"><input type="checkbox" id="guessMode"><span><strong>Regn selv!</strong><br>Spillerne skriver deres egen sum, inden resultatet bliver afsløret.</span></label>
+  <div class="actions"><button class="ghost" id="backWelcome">Tilbage</button><button class="primary" id="beginGame">START TERNINGEKAMPEN →</button></div>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="game-top">
+  <div><div class="round-label" id="roundLabel">RUNDE 1 AF 10</div><div class="progress"><div id="progressBar" style="width:0%"></div></div></div>
+  <button class="secondary" id="newGame">↻ Nyt spil</button>
+ </div>
+ <div class="scoreboard">
+  <article class="player-card blue" id="card1">
+   <div class="player-head"><div class="player-name">🔵 SPILLER 1</div><div class="score" id="score1">0 point</div></div>
+   <div class="dice-tray" id="tray1"><span class="sumline">Klar til kast?</span></div>
+   <div class="sumline">SAMLET SUM <div class="sum" id="sum1">–</div></div>
+  </article>
+  <article class="player-card coral" id="card2">
+   <div class="player-head"><div class="player-name">🟠 SPILLER 2</div><div class="score" id="score2">0 point</div></div>
+   <div class="dice-tray" id="tray2"><span class="sumline">Klar til kast?</span></div>
+   <div class="sumline">SAMLET SUM <div class="sum" id="sum2">–</div></div>
+  </article>
+ </div>
+ <div id="guessArea" class="guess-area hidden">
+  <p>🧠 Regn jeres sum ud, og skriv den her:</p>
+  <div class="guess-controls"><label>Spiller 1 <input type="number" id="guess1" min="0" placeholder="Sum"></label><label>Spiller 2 <input type="number" id="guess2" min="0" placeholder="Sum"></label></div>
+ </div>
+ <div id="result" class="result hidden" aria-live="polite"></div>
+ <div class="game-actions">
+  <button id="rollButton" class="primary">🎲 KAST TERNINGERNE!</button>
+  <button id="revealButton" class="primary hidden">VIS RESULTAT</button>
+  <button id="nextButton" class="primary hidden">NÆSTE RUNDE →</button>
+ </div>
+</section>
+
+<section id="finish" class="screen">
+ <div class="panel final" id="finalPanel">
+  <div class="trophy" id="trophy">🏆</div>
+  <h2 id="finalTitle">Flot spillet!</h2>
+  <p class="lead" id="finalMessage"></p>
+  <div class="final-score">
+   <div><span style="color:var(--blue);font-weight:800">🔵 Spiller 1</span><strong id="finalScore1">0</strong><small>point</small></div>
+   <div><span style="color:var(--coral);font-weight:800">🟠 Spiller 2</span><strong id="finalScore2">0</strong><small>point</small></div>
+  </div>
+  <div class="history">
+   <h3>Rundernes resultater</h3>
+   <table><thead><tr><th>Runde</th><th>Spiller 1</th><th>Spiller 2</th><th>Vinder</th></tr></thead><tbody id="historyBody"></tbody></table>
+  </div>
+  <div class="actions" style="justify-content:center"><button class="primary" id="playAgain">SPIL IGEN ↻</button><button class="secondary" id="changeSettings">ÆNDR INDSTILLINGER</button></div>
+ </div>
+</section>
+</main>
+<footer>Terningekampen · Et lille spil om tal, addition og held</footer>
+</div>
+<script>
+const sidesOptions=[4,6,8,10,12,20];
+const $=id=>document.getElementById(id);
+let settings={count:2,rounds:10,sides1:[6,6],sides2:[6,6],guess:false};
+let state={round:1,scores:[0,0],rolls:null,history:[],phase:"ready"};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+function makeSideSelectors(){
+ const count=Number($('diceCount').value);
+ ['p1Dice','p2Dice'].forEach((containerIndex,pi)=>{
+  const box=$(containerIndex); const old=pi===0?settings.sides1:settings.sides2;
+  box.innerHTML='';
+  for(let i=0;i<count;i++){
+   const wrap=document.createElement('label');wrap.textContent=`Terning ${i+1}`;
+   const select=document.createElement('select');select.setAttribute('aria-label',`Spiller ${pi+1}, terning ${i+1}`);
+   sidesOptions.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=`${n} sider`;select.appendChild(o)});
+   select.value=old[i]||6;wrap.appendChild(select);box.appendChild(wrap);
+  }
+ });
+}
+function readSettings(){
+ settings.count=Number($('diceCount').value);settings.rounds=Number($('roundCount').value);settings.guess=$('guessMode').checked;
+ settings.sides1=[...$('p1Dice').querySelectorAll('select')].map(x=>Number(x.value));
+ settings.sides2=[...$('p2Dice').querySelectorAll('select')].map(x=>Number(x.value));
+}
+function rand(sides){return Math.floor(Math.random()*sides)+1}
+function dieSVG(value,sides){
+ // The large, readable numeral works for all supported polyhedral dice.
+ return `<svg viewBox="0 0 64 64" role="img" aria-label="${value} ud af ${sides}"><path d="M15 4h34l11 11v34L49 60H15L4 49V15z" fill="#fff" stroke="#dfe4ef" stroke-width="2"/><text class="die-number" x="32" y="30">${value}</text><text class="die-sides" x="32" y="49">/${sides}</text></svg>`;
+}
+function drawDice(tray,values,sides,rolling=false){
+ tray.innerHTML='';
+ values.forEach((v,i)=>{const d=document.createElement('div');d.className='die'+(rolling?' rolling':'');d.innerHTML=dieSVG(v,sides[i]);tray.appendChild(d)});
+}
+function resetRound(){
+ state.rolls=null;state.phase='ready';
+ $('card1').classList.remove('winner');$('card2').classList.remove('winner');
+ $('tray1').innerHTML='<span class="sumline">Klar til kast?</span>';$('tray2').innerHTML='<span class="sumline">Klar til kast?</span>';
+ $('sum1').textContent='–';$('sum2').textContent='–';$('sum1').classList.remove('hidden');$('sum2').classList.remove('hidden');
+ $('result').classList.add('hidden');$('guessArea').classList.toggle('hidden',!settings.guess);
+ $('guess1').value='';$('guess2').value='';
+ $('rollButton').classList.remove('hidden');$('revealButton').classList.add('hidden');$('nextButton').classList.add('hidden');
+ $('roundLabel').textContent=`RUNDE ${state.round} AF ${settings.rounds}`;
+ $('progressBar').style.width=`${(state.round-1)/settings.rounds*100}%`;
+ $('score1').textContent=`${state.scores[0]} point`;$('score2').textContent=`${state.scores[1]} point`;
+}
+function startGame(){
+ readSettings();state={round:1,scores:[0,0],rolls:null,history:[],phase:'ready'};
+ resetRound();show('game');
+}
+function animateRoll(){
+ if(state.phase!=='ready')return;
+ state.phase='rolling';$('rollButton').disabled=true;$('rollButton').textContent='TERNINGERNE RULLER…';
+ const vals1=settings.sides1.map(s=>rand(s)),vals2=settings.sides2.map(s=>rand(s));
+ drawDice($('tray1'),vals1,settings.sides1,true);drawDice($('tray2'),vals2,settings.sides2,true);
+ setTimeout(()=>{
+  state.rolls=[vals1,vals2];drawDice($('tray1'),vals1,settings.sides1);drawDice($('tray2'),vals2,settings.sides2);
+  $('rollButton').disabled=false;$('rollButton').textContent='🎲 KAST TERNINGERNE!';
+  if(settings.guess){state.phase='guess';$('revealButton').classList.remove('hidden');$('revealButton').disabled=false;$('guess1').focus()}
+  else revealResults();
+ },850);
+}
+function revealResults(){
+ if(!state.rolls || state.phase==='revealed')return;
+ const sums=state.rolls.map(a=>a.reduce((x,y)=>x+y,0));
+ $('sum1').textContent=sums[0];$('sum2').textContent=sums[1];
+ $('sum1').classList.remove('hidden');$('sum2').classList.remove('hidden');
+ let winner=0;
+ let message='';
+ if(settings.guess){
+  // I "Regn selv"-tilstand får hver spiller et point for et korrekt svar.
+  // Begge spillere kan derfor godt få point i samme runde.
+  const g1=Number($('guess1').value), g2=Number($('guess2').value);
+  const correct1=g1===sums[0], correct2=g2===sums[1];
+  if(correct1) state.scores[0]++;
+  if(correct2) state.scores[1]++;
+  if(correct1) $('card1').classList.add('winner');
+  if(correct2) $('card2').classList.add('winner');
+  if(correct1 && correct2) message='🌟 Fantastisk! Begge spillere har regnet rigtigt og får 1 point hver!';
+  else if(correct1) message='🎉 Spiller 1 har regnet rigtigt og får 1 point!';
+  else if(correct2) message='🎉 Spiller 2 har regnet rigtigt og får 1 point!';
+  else message='💡 Ingen af svarene var helt rigtige denne gang. Prøv igen i næste runde!';
+  message+=`<br><span style="font-weight:600">Jeres bud: Spiller 1: ${g1} · Spiller 2: ${g2}</span>`;
+ } else {
+  // Uden "Regn selv" får vinderen af terningekastet point.
+  if(sums[0]>sums[1]){winner=1;state.scores[0]++;$('card1').classList.add('winner')}
+  else if(sums[1]>sums[0]){winner=2;state.scores[1]++;$('card2').classList.add('winner')}
+  message=winner===0?'🤝 Det blev uafgjort! Ingen får point denne gang.':`🎉 Spiller ${winner} vinder runden og får 1 point!`;
+ }
+ $('score1').textContent=`${state.scores[0]} point`;$('score2').textContent=`${state.scores[1]} point`;
+ $('result').innerHTML=message;$('result').classList.remove('hidden');
+ state.history.push({round:state.round,s1:sums[0],s2:sums[1],winner});
+ state.phase='revealed';$('rollButton').classList.add('hidden');$('revealButton').classList.add('hidden');$('nextButton').classList.remove('hidden');
+}
+function nextRound(){
+ if(state.round>=settings.rounds){finishGame();return}
+ state.round++;resetRound();
+}
+function finishGame(){
+ $('progressBar').style.width='100%';
+ const [a,b]=state.scores;
+ $('finalScore1').textContent=a;$('finalScore2').textContent=b;
+ if(a>b){$('finalTitle').textContent='Spiller 1 vinder!';$('finalMessage').textContent='Fantastisk kastet! Spiller 1 løb med sejren.';$('trophy').textContent='🏆'}
+ else if(b>a){$('finalTitle').textContent='Spiller 2 vinder!';$('finalMessage').textContent='Fantastisk kastet! Spiller 2 løb med sejren.';$('trophy').textContent='🏆'}
+ else{$('finalTitle').textContent='Det blev uafgjort!';$('finalMessage').textContent='I var lige gode. Tak for en god kamp!';$('trophy').textContent='🤝'}
+ $('historyBody').innerHTML=state.history.map(h=>`<tr><td>${h.round}</td><td>${h.s1}</td><td>${h.s2}</td><td>${h.winner===0?'Uafgjort':`Spiller ${h.winner}`}</td></tr>`).join('');
+ makeConfetti();show('finish');
+}
+function makeConfetti(){
+ document.querySelectorAll('.confetti').forEach(x=>x.remove());
+ const colors=['#3977e8','#ef765f','#f3bd45','#249b75','#9b7be8'];
+ for(let i=0;i<34;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=colors[i%colors.length];c.style.animationDelay=(Math.random()*1.8)+'s';c.style.animationDuration=(2+Math.random()*1.7)+'s';$('finalPanel').appendChild(c)}
+}
+$('startSetup').onclick=()=>{makeSideSelectors();show('setup')};
+$('backWelcome').onclick=()=>show('welcome');
+$('diceCount').onchange=makeSideSelectors;
+$('beginGame').onclick=startGame;
+$('rollButton').onclick=animateRoll;
+$('revealButton').onclick=()=>{
+ const g1=$('guess1').value,g2=$('guess2').value;
+ if(g1===''||g2===''){alert('Begge spillere skal skrive deres bud først.');return}
+ revealResults();
+};
+$('nextButton').onclick=nextRound;
+$('newGame').onclick=()=>{if(confirm('Vil I afslutte spillet og starte forfra?')){makeSideSelectors();show('setup')}};
+$('playAgain').onclick=startGame;
+$('changeSettings').onclick=()=>{makeSideSelectors();show('setup')};
+makeSideSelectors();
+</script>
+</body>
+</html>
